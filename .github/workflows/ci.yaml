@@ -123,16 +123,28 @@ jobs:
         uses: actions/deploy-pages@v5
 
   publish:
-    name: Publish to Maven Central
+    name: Publish to Hetzner Object Storage
     if: github.event_name == 'release'
     needs: [check, check-macos]
     runs-on: macos-latest
+    # Serialise releases: each publish rewrites the shared maven-metadata.xml files.
+    concurrency:
+      group: maven-publish
+      cancel-in-progress: false
     env:
-      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
       ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
       ORG_GRADLE_PROJECT_signingInMemoryKeyId: FFE12EA5
       ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_PASSWORD }}
+      MAVEN_S3_BUCKET: ${{ secrets.MAVEN_S3_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.HETZNER_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.HETZNER_S3_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.MAVEN_S3_REGION }}
+      AWS_ENDPOINT_URL: https://${{ secrets.MAVEN_S3_REGION }}.your-objectstorage.com
+      # Newer AWS CLI versions send CRC checksums by default, which not every
+      # S3-compatible provider accepts. Only send/verify them when required.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      STAGING_DIR: build/maven-staging
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
@@ -152,7 +164,28 @@ jobs:
               return;
             }
             core.setOutput('version', tag.slice(1));
-      - name: Publish to Maven Central
+      - name: Refuse to overwrite an existing release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          ./gradlew publishAndReleaseToMavenCentral \
+          if [ -n "$(aws s3 ls "s3://$MAVEN_S3_BUCKET/maven2/tech/yaxi/routex-client/$VERSION/")" ]; then
+            echo "::error::tech.yaxi:routex-client:$VERSION already exists in the bucket; released versions are immutable."
+            exit 1
+          fi
+      - name: Download existing Maven metadata
+        # Gradle merges the new version into these, so the bucket's version
+        # listings keep every previously published release.
+        run: |
+          aws s3 sync "s3://$MAVEN_S3_BUCKET/maven2/tech/yaxi/" "$STAGING_DIR/tech/yaxi/" \
+            --exclude "*" --include "*maven-metadata.xml*"
+      - name: Publish to staging repository
+        run: |
+          ./gradlew publishAllPublicationsToStagingRepository \
             -Ptech.yaxi.routex.version=${{ steps.version.outputs.version }}
+      - name: Upload artifacts
+        run: |
+          aws s3 sync "$STAGING_DIR/" "s3://$MAVEN_S3_BUCKET/maven2/" --exclude "*maven-metadata.xml*"
+      - name: Upload Maven metadata
+        # Last, so the new version is only advertised once its files are in place.
+        run: |
+          aws s3 sync "$STAGING_DIR/" "s3://$MAVEN_S3_BUCKET/maven2/" --exclude "*" --include "*maven-metadata.xml*"
