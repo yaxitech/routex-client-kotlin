@@ -80,11 +80,12 @@ jobs:
       - name: Write local.properties
         env:
           YAXI_API_URL: ${{ secrets.YAXI_API_URL }}
+          YAXI_API_KEY_ID: ${{ secrets.YAXI_API_KEY_ID }}
           YAXI_API_KEY_SECRET: ${{ secrets.YAXI_API_KEY_SECRET }}
         run: |
           {
             echo "tech.yaxi.routex.url=$YAXI_API_URL"
-            echo "tech.yaxi.routex.api_key_id=test"
+            echo "tech.yaxi.routex.api_key_id=$YAXI_API_KEY_ID"
             echo "tech.yaxi.routex.api_key=$YAXI_API_KEY_SECRET"
           } > local.properties
       - run: ./gradlew jvmOnlineTest demoOnlineTest
