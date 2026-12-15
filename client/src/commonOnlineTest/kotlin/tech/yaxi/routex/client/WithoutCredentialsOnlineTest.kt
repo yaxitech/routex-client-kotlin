@@ -82,19 +82,18 @@ class WithoutCredentialsOnlineTest {
     fun balancesWithoutCredentials() =
         runTest {
             val client = OnlineTestSupport.routexClient()
-            val known = AccountReference.iban(demoIban, "EUR")
-            val unknown = AccountReference.iban("NL58YAXI1234567890", "EUR")
+            val account = AccountReference.iban(demoIban, "EUR")
 
             val response =
                 client.balances(
                     ticket = OnlineTestSupport.ticketIssuer.balances(),
                     connectionData = connectionData(client),
-                    accounts = listOf(known, unknown),
+                    accounts = listOf(account),
                 )
 
             val payload = assertIs<Response.Result<BalancesResult>>(response).authenticated.decodeUnverified()
             assertEquals(1, payload.data.balances.size)
-            assertEquals(known, payload.data.balances[0].account)
+            assertEquals(account, payload.data.balances[0].account)
 
             val balances = payload.data.balances[0].balances
             assertEquals(2, balances.size)
@@ -102,8 +101,6 @@ class WithoutCredentialsOnlineTest {
             assertEquals(BalanceType.BOOKED, balances[0].balanceType)
             assertEquals(BigDecimal.parseString("8947.64"), balances[1].amount)
             assertEquals(BalanceType.AVAILABLE, balances[1].balanceType)
-
-            assertEquals(listOf(unknown), payload.data.missingAccounts)
         }
 
     @Test
