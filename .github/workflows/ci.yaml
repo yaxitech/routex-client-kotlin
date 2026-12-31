@@ -140,10 +140,6 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.HETZNER_S3_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: ${{ secrets.MAVEN_S3_REGION }}
       AWS_ENDPOINT_URL: https://${{ secrets.MAVEN_S3_REGION }}.your-objectstorage.com
-      # Newer AWS CLI versions send CRC checksums by default, which not every
-      # S3-compatible provider accepts. Only send/verify them when required.
-      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       STAGING_DIR: build/maven-staging
     steps:
       - uses: actions/checkout@v7
