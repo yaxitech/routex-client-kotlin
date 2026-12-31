@@ -16,7 +16,17 @@ See the [documentation](https://docs.yaxi.tech) for the full API reference.
 
 Requires JDK 17 or newer and Android `minSdk` 24.
 
+The artifacts are published to YAXI's own Maven repository.
+Add it next to Maven Central, which still serves the transitive dependencies:
+
 ```kotlin
+repositories {
+    maven("https://maven.yaxi.tech/maven2") {
+        content { includeGroup("tech.yaxi") }
+    }
+    mavenCentral()
+}
+
 dependencies {
     implementation("tech.yaxi:routex-client:0.9.1")
 }

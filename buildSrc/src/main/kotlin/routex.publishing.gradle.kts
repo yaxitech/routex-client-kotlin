@@ -34,7 +34,7 @@ tasks.withType<Jar>().configureEach {
 // Lazy collection of every sibling publishable module's JVM jar. Appended to each
 // visible Dokka source set's classpath below so KDoc refs across module boundaries
 // (e.g. `[RoutexRefreshClient]` from inside `:client`) resolve in the per-module
-// javadoc jar published to Maven Central. Lazy task lookup avoids forcing eager
+// published javadoc jar. Lazy task lookup avoids forcing eager
 // evaluation of sibling projects.
 val siblingJvmJars =
     rootProject.subprojects
@@ -92,13 +92,21 @@ mavenPublishing {
     )
 }
 
+// CI uploads this directory to the bucket behind maven.yaxi.tech.
+publishing {
+    repositories {
+        maven {
+            name = "staging"
+            url = uri(rootProject.layout.buildDirectory.dir("maven-staging"))
+        }
+    }
+}
+
 mavenPublishing {
 
-    publishToMavenCentral()
-
     // Release publications must be GPG-signed; SNAPSHOTs publish unsigned and
-    // any local `publishToMavenLocal` skips signing too. This makes both the
-    // CI snapshot workflow and ad-hoc local publishing work without GPG.
+    // any local `publishToMavenLocal` skips signing too. This makes both
+    // snapshot builds and ad-hoc local publishing work without GPG.
     val versionString = version.toString()
     val isSnapshot = versionString.endsWith("-SNAPSHOT")
     val isLocalPublish =

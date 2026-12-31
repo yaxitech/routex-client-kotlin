@@ -22,7 +22,7 @@ internal sealed class VcekRootStore {
 
     /**
      * Caller-supplied PEM trust material, anchor required, intermediate optional.
-     * Both inputs are ASCII-armoured X.509 certificates as `-----BEGIN CERTIFICATE-----`
+     * Both inputs are ASCII-armored X.509 certificates as `-----BEGIN CERTIFICATE-----`
      * blocks.
      */
     class Pem(

@@ -16,7 +16,7 @@ import platform.posix.memcpy
 // Confines the cinterop calling conventions; the actuals deal in ByteArray
 // and exceptions exclusively.
 
-/** A facade call signalled failure through the Objective-C error convention. */
+/** A facade call signaled failure through the Objective-C error convention. */
 internal class AppleInteropException(
     error: NSError?,
 ) : RuntimeException(error?.localizedDescription ?: "apple-interop call failed")

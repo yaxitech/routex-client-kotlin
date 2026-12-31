@@ -3,7 +3,7 @@ rootProject.name = "refresh-client-demo"
 include(":java-demo", ":kotlin-demo")
 
 // In local-build mode (`tech.yaxi.routex.demo.use_local=true`), substitute the
-// in-repo `:client` / `:refresh-client` modules for the Maven Central coordinates.
+// in-repo `:client` / `:refresh-client` modules for the published coordinates.
 // Read from CLI -P, env var, or local.properties (manually, since Gradle does not
 // auto-load local.properties in settings scripts).
 val useLocalKey = "tech.yaxi.routex.demo.use_local"
