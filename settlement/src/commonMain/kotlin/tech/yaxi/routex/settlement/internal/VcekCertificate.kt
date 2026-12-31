@@ -11,7 +11,7 @@ import kotlin.time.Instant
  * and typed reads of arbitrary X.509v3 extensions by dotted OID.
  *
  * Used as-is for the AMD root (ARK) and intermediate (ASK) certificates, which carry
- * no AMD-specific extensions. The leaf VCEK is modelled by the [VcekCertificate]
+ * no AMD-specific extensions. The leaf VCEK is modeled by the [VcekCertificate]
  * subclass, which layers AMD-specific typed accessors over the generic extension
  * readers below.
  *

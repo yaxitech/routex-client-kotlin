@@ -31,7 +31,7 @@ fun Project.yaxiTestConfigFromLocalProperties(propertyKey: String): String {
 /**
  * Register a `generateTestCredentials` task that emits `TestCredentials.kt` from
  * `local.properties`. Hooked into `prepareKotlinIdeaImport` so the file
- * materialises during IDE sync.
+ * materializes during IDE sync.
  */
 fun Project.registerGenerateTestCredentials(): Pair<TaskProvider<*>, Provider<Directory>> {
     val outputDir = layout.buildDirectory.dir("generated/testCredentials/kotlin")

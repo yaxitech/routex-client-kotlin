@@ -14,7 +14,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 /**
  * End-to-end smoke for the typed `Authenticated<T>` + `Response<T>` round-trip:
@@ -39,7 +38,7 @@ class AuthenticatedTest {
                 ticketId = Uuid.parse("11111111-2222-3333-4444-555555555555"),
                 timestamp = Instant.parse("2026-04-26T12:34:56Z"),
             )
-        val jwt = synthesiseJwt(AccountsResult.serializer(), accountsResult)
+        val jwt = synthesizeJwt(AccountsResult.serializer(), accountsResult)
         val wire =
             buildJsonObject {
                 put(
@@ -71,7 +70,7 @@ class AuthenticatedTest {
 
     @Test
     fun decodeUnverifiedIsLazyAndIdempotent() {
-        val jwt = synthesiseJwt(String.serializer(), "hello")
+        val jwt = synthesizeJwt(String.serializer(), "hello")
         val authenticated =
             Authenticated(jwt) { decodeJwtDataClaim(it, String.serializer()) }
 
@@ -103,7 +102,7 @@ class AuthenticatedTest {
      * [decodeJwtDataClaim] expects. Signature is a literal, clients never verify on
      * decode (that's a trusted-backend concern).
      */
-    private fun <T> synthesiseJwt(
+    private fun <T> synthesizeJwt(
         serializer: kotlinx.serialization.KSerializer<T>,
         data: T,
     ): String {
