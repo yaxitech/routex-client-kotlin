@@ -92,14 +92,7 @@ mavenPublishing {
     )
 }
 
-// Releases are hosted in a Hetzner Object Storage (S3-compatible) bucket.
-// Gradle publishes into a file-based staging repository under the root build
-// directory; CI then syncs that directory to the bucket (see `publish` in
-// .github/workflows/ci.yaml). Staging locally instead of using Gradle's native
-// `s3://` transport keeps the upload step inspectable and avoids the AWS SDK v1
-// region/endpoint quirks with non-AWS S3 providers. To keep the bucket's
-// `maven-metadata.xml` version lists intact, CI downloads the existing metadata
-// files into the staging directory first; Gradle merges the new version into them.
+// CI uploads this directory to the bucket behind maven.yaxi.tech.
 publishing {
     repositories {
         maven {

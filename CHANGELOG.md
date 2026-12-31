@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Releases are published to YAXI's Maven repository at `https://maven.yaxi.tech/maven2` instead of Maven Central. Add it to your `repositories` (see README); versions up to 0.9.1 stay available on Maven Central.
+- **Breaking:** releases are published to YAXI's Maven repository at `https://maven.yaxi.tech/maven2` instead of Maven Central. Add it to your `repositories` (see README); versions up to 0.9.1 stay available on Maven Central.
 
 ## [0.9.1] - 2026-11-03
 
