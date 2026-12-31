@@ -183,5 +183,14 @@ jobs:
           aws s3 sync "$STAGING_DIR/" "s3://$MAVEN_S3_BUCKET/maven2/" --exclude "*maven-metadata.xml*"
       - name: Upload Maven metadata
         # Last, so the new version is only advertised once its files are in place.
+        # Only for artifacts built by this run, i.e. those with a $VERSION directory.
+        # Other repos publish to this bucket too, and re-uploading our downloaded
+        # copy of their metadata could revert a release made in the meantime.
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          aws s3 sync "$STAGING_DIR/" "s3://$MAVEN_S3_BUCKET/maven2/" --exclude "*" --include "*maven-metadata.xml*"
+          for dir in "$STAGING_DIR"/tech/yaxi/*/"$VERSION"/; do
+            artifact=$(basename "$(dirname "$dir")")
+            aws s3 cp "$STAGING_DIR/tech/yaxi/$artifact/" "s3://$MAVEN_S3_BUCKET/maven2/tech/yaxi/$artifact/" \
+              --recursive --exclude "*" --include "maven-metadata.xml*"
+          done
