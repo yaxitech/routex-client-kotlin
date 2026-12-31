@@ -160,20 +160,20 @@ jobs:
               return;
             }
             core.setOutput('version', tag.slice(1));
-      - name: Refuse to overwrite an existing release
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if [ -n "$(aws s3 ls "s3://$MAVEN_S3_BUCKET/maven2/tech/yaxi/routex-client/$VERSION/")" ]; then
-            echo "::error::tech.yaxi:routex-client:$VERSION already exists in the bucket; released versions are immutable."
-            exit 1
-          fi
       - name: Download existing Maven metadata
         # Gradle merges the new version into these, so the bucket's version
         # listings keep every previously published release.
         run: |
           aws s3 sync "s3://$MAVEN_S3_BUCKET/maven2/tech/yaxi/" "$STAGING_DIR/tech/yaxi/" \
             --exclude "*" --include "*maven-metadata.xml*"
+      - name: Refuse to overwrite an existing release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if grep -qF "<version>$VERSION</version>" "$STAGING_DIR/tech/yaxi/routex-client/maven-metadata.xml"; then
+            echo "::error::tech.yaxi:routex-client:$VERSION is already published; released versions are immutable."
+            exit 1
+          fi
       - name: Publish to staging repository
         run: |
           ./gradlew publishAllPublicationsToStagingRepository \
