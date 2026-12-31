@@ -1,0 +1,14 @@
+[default]
+locale = "en-us"
+extend-ignore-re = [
+  # PEM certificates and keys
+  "(?s)-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----",
+  # SCREAMING CASE
+  "[A-Z0-9]+"
+]
+
+[default.extend-words]
+tio = "tio"        # AMD Trusted I/O
+
+[default.extend-identifiers]
+OTPs = "OTPs"      # one-time passwords
