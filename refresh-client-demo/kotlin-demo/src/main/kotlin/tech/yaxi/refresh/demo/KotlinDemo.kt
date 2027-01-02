@@ -52,13 +52,12 @@ private suspend fun obtainConnectionData(
             val connectionData =
                 response.connectionData
                     ?: error("server did not return connectionData; recurringConsents not granted")
-            val refs =
+            val account =
                 response.authenticated
                     .decodeUnverified()
                     .data
-                    .filter { it.iban != null }
-                    .map { AccountReference.iban(it.iban!!, it.currency) }
-            RefreshContext(connectionData, refs)
+                    .first { it.iban != null }
+            RefreshContext(connectionData, AccountReference.iban(account.iban!!, account.currency))
         }
         is Response.Dialog, is Response.Redirect, is Response.RedirectHandle ->
             TODO("expected a Result, got ${response::class.simpleName}")
@@ -72,7 +71,7 @@ private suspend fun refreshBalances(
     refreshContext: RefreshContext,
 ): Balances {
     val ticket = issuer.balances()
-    return client.balances(ticket, refreshContext.connectionData, refreshContext.accountRefs).result
+    return client.balances(ticket, refreshContext.connectionData, refreshContext.accountRef).result
 }
 
 private fun printBalances(balances: Balances) {
@@ -96,5 +95,5 @@ private fun printBalances(balances: Balances) {
     }
 }
 
-/** Pair of [ConnectionData] and the account references derived from the interactive accounts response. */
-private data class RefreshContext(val connectionData: ConnectionData, val accountRefs: List<AccountReference>)
+/** Pair of [ConnectionData] and the account reference derived from the interactive accounts response. */
+private data class RefreshContext(val connectionData: ConnectionData, val accountRef: AccountReference)

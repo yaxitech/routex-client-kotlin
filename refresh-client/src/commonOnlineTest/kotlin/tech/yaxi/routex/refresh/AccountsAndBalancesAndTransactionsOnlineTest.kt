@@ -91,15 +91,11 @@ class AccountsAndBalancesAndTransactionsOnlineTest {
                 client.balances(
                     ticket = balancesTicket,
                     credentials = credentials,
-                    accounts =
-                        interactiveAccounts.map {
-                            AccountReference.iban(it.iban!!, it.currency)
-                        },
+                    account = AccountReference.iban(account.iban!!, account.currency),
                     recurringConsents = true,
                 )
             val balancesResult = assertIs<Response.Result<BalancesResult>>(balancesResponse)
             val interactiveBalances = balancesResult.authenticated.decodeUnverified().data
-            assertEquals(emptyList<AccountReference>(), interactiveBalances.missingAccounts)
             assertEquals(1, interactiveBalances.balances.size)
             val accountBalances = interactiveBalances.balances[0]
             assertEquals(
@@ -192,15 +188,11 @@ class AccountsAndBalancesAndTransactionsOnlineTest {
                     .balances(
                         ticket = OnlineTestSupport.ticketIssuer.balances(),
                         connectionData = connectionData,
-                        accounts =
-                            interactiveAccounts.map {
-                                AccountReference.iban(it.iban!!, it.currency)
-                            },
+                        account = AccountReference.iban(account.iban!!, account.currency),
                     ).result
 
             // Make sure the interactive and the non-interactive results match,
             // except the retrieval-time `dateTime` stamp which differs per run
-            assertEquals(interactiveBalances.missingAccounts, noninteractiveBalances.missingAccounts)
             assertEquals(interactiveBalances.balances.size, noninteractiveBalances.balances.size)
             interactiveBalances.balances.zip(noninteractiveBalances.balances).forEach { (expected, actual) ->
                 assertEquals(expected.account, actual.account)

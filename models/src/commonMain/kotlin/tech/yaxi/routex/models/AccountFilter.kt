@@ -73,7 +73,7 @@ private fun String?.toJsonElement(): JsonElement = this?.let(::JsonPrimitive) ?:
 /** @suppress */
 public object AccountFilterSerializer : ExternallyTaggedSerializer<AccountFilter>("AccountFilter") {
     private val fieldSerializer: KSerializer<AccountField<*>> = AccountFieldSerializer
-    private val supportedServiceSerializer = SupportedService.serializer()
+    private val supportedServiceSerializer: KSerializer<SupportedService> = SupportedService.serializer()
 
     override fun variantName(value: AccountFilter): String =
         when (value) {

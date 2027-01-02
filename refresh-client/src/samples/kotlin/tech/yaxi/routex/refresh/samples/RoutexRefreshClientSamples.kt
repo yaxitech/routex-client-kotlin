@@ -29,13 +29,13 @@ internal object RoutexRefreshClientSamples {
         client: RoutexRefreshClient,
         ticket: Ticket.Balances,
         connectionData: ConnectionData,
-        accounts: List<AccountReference>,
+        account: AccountReference,
     ) {
         val response =
             client.balances(
                 ticket = ticket,
                 connectionData = connectionData,
-                accounts = accounts,
+                account = account,
             )
     }
 

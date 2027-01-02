@@ -41,6 +41,7 @@ import tech.yaxi.routex.models.IsoDateTimeOrDate
 import tech.yaxi.routex.models.NonInteractiveAccountsRequest
 import tech.yaxi.routex.models.NonInteractiveBalancesRequest
 import tech.yaxi.routex.models.NonInteractiveTransactionsRequest
+import tech.yaxi.routex.models.NotFound
 import tech.yaxi.routex.models.PaymentProduct
 import tech.yaxi.routex.models.Response
 import tech.yaxi.routex.models.RoutexError
@@ -303,7 +304,7 @@ public class RoutexClient internal constructor(
     }
 
     /**
-     * Invoke the balances service: fetch current balances for [accounts].
+     * Invoke the balances service: fetch current balances for [account].
      *
      * @see <a href="https://docs.yaxi.tech/balances.html">Balances service reference</a>
      */
@@ -311,11 +312,11 @@ public class RoutexClient internal constructor(
     public suspend fun balances(
         ticket: Ticket.Balances,
         credentials: Credentials,
-        accounts: List<AccountReference>,
+        account: AccountReference,
         session: Session? = null,
         recurringConsents: Boolean = false,
     ): Response<BalancesResult> {
-        val body = prepareBalances(credentials, session, recurringConsents, accounts)
+        val body = prepareBalances(credentials, session, recurringConsents, account)
         val bytes = encodeRequestBody(BalancesServiceRequest.serializer(), body)
         return decode(core.request(ticket, "balances/service", bytes), BalancesResult.serializer())
     }
@@ -331,10 +332,10 @@ public class RoutexClient internal constructor(
     public suspend fun balances(
         ticket: Ticket.Balances,
         connectionData: ConnectionData,
-        accounts: List<AccountReference>,
+        account: AccountReference,
         session: Session? = null,
     ): Response<BalancesResult> {
-        val body = prepareBalancesWithoutCredentials(connectionData, session, accounts)
+        val body = prepareBalancesWithoutCredentials(connectionData, session, account)
         val bytes = encodeRequestBody(NonInteractiveBalancesRequest.serializer(), body)
         return decode(core.request(ticket, "balances/service", bytes), BalancesResult.serializer())
     }
@@ -702,23 +703,57 @@ public class RoutexClient internal constructor(
     /**
      * Retrieve raw trace data for a [traceId] emitted by a prior request.
      *
-     * Useful when reporting an incident to YAXI support: `traceId` is typically read
-     * from [RoutexClient.traceId] right after a failure, then exchanged here for the
-     * server-side trace text.
+     * Without a trace ID, retrieves the trace of the ticket's service invocation. Throws
+     * [NotFound] if there is none.
+     *
+     * Useful when reporting an incident to YAXI support.
      *
      * @sample tech.yaxi.routex.client.samples.RoutexClientSamples.fetchTraceForLastRequest
      */
     @Throws(RoutexError::class, RoutexClientError::class, HttpError::class, CancellationException::class)
-    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
     public suspend fun trace(
         ticket: Ticket,
-        traceId: TraceId,
+        traceId: TraceId? = null,
+    ): String = core.request(ticket, tracePath(ticket, traceId), null).decodeToString()
+
+    /**
+     * Submit a trace to YAXI for troubleshooting.
+     *
+     * Get the user's informed consent first, as a trace may contain personal data.
+     *
+     * Use this when a service call fails or its result looks wrong.
+     * Without a trace ID, submits the trace of the ticket's service invocation. Throws
+     * [NotFound] if there is none.
+     * Describe the problem in [description], in the user's words or your own.
+     *
+     * To retrieve a trace and forward it yourself, use [trace].
+     * See [Diagnostic archive](https://docs.yaxi.tech/diagnostics.html#_diagnostic_archive)
+     * for what a trace contains and how YAXI handles it.
+     */
+    @Throws(RoutexError::class, RoutexClientError::class, HttpError::class, CancellationException::class)
+    public suspend fun submitTrace(
+        ticket: Ticket,
+        description: String,
+        traceId: TraceId? = null,
+    ) {
+        val body = buildJsonObject { put("description", description) }
+        core.request(
+            ticket,
+            tracePath(ticket, traceId),
+            RoutexJson.encodeToString(JsonObject.serializer(), body).encodeToByteArray(),
+        )
+    }
+
+    @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+    private suspend fun tracePath(
+        ticket: Ticket,
+        traceId: TraceId?,
     ): String {
+        val resolvedTraceId = traceId ?: core.invocationTraceId(ticket) ?: throw NotFound
         // The trace endpoint expects a ChaChaBox-sealed trace id encoded into the URL
-        // path, so [sealPayload] settles before sealing.
-        val sealed = core.sealPayload(ticket.id.toString(), traceId.bytes)
-        val encoded = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(sealed)
-        return core.request(ticket, "traces/$encoded", null).decodeToString()
+        // path, so [RoutexClientCore.sealPayload] settles before sealing.
+        val sealed = core.sealPayload(ticket.id.toString(), resolvedTraceId.bytes)
+        return "traces/${Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(sealed)}"
     }
 
     /**

@@ -110,8 +110,8 @@ public object FrequencySerializer :
 }
 
 /**
- * Single standing order returned by the standing-orders service. The required fields
- * are [startDate] and [amount].
+ * Single standing order returned by the standing-orders service. The only required
+ * field is [amount].
  *
  * @property startDate Date of the first execution.
  * @property endDate Date of the last execution.
@@ -134,7 +134,7 @@ public object FrequencySerializer :
 @ConsistentCopyVisibility
 @Serializable
 public data class StandingOrder internal constructor(
-    public val startDate: LocalDate,
+    public val startDate: LocalDate? = null,
     public val endDate: LocalDate? = null,
     public val executionRule: ExecutionRule? = null,
     public val frequency: Frequency? = null,

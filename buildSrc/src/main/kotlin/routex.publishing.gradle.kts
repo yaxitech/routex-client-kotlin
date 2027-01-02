@@ -28,20 +28,23 @@ tasks.withType<Jar>().configureEach {
 // module's `commonMain` metadata klib (see Dokka issues #2679, #3377), so the
 // rendered HTML shows `ERROR CLASS: Symbol not found for X` for every type that
 // crosses a Gradle project boundary. Workaround: append the JVM target's compile
-// classpath to the `commonMain` Dokka source set so every project dep lands as a
-// real `.class` jar that the K2 analyzer can resolve. Per-platform source sets
+// classpath to the `commonMain` and `jvmAndAndroidMain` Dokka source sets so every
+// dependency, including the stdlib, lands as a real `.class` jar that the K2
+// analyzer can resolve. Per-platform source sets
 // (jvmMain, androidMain) are suppressed so each declaration appears once.
 // Lazy collection of every sibling publishable module's JVM jar. Appended to each
 // visible Dokka source set's classpath below so KDoc refs across module boundaries
-// (e.g. `[RoutexRefreshClient]` from inside `:client`) resolve in the per-module
-// javadoc jar published to Maven Central. Lazy task lookup avoids forcing eager
-// evaluation of sibling projects.
+// (e.g. `[RoutexRefreshClient]` from inside `:client`) resolve in the generated
+// docs. Lazy task lookup avoids forcing eager evaluation of sibling projects.
 val siblingJvmJars =
     rootProject.subprojects
         .filter { it.path != project.path }
         .map { sibling -> sibling.tasks.matching { it.name == "jvmJar" } }
 
 dokka {
+    dokkaPublications.configureEach {
+        failOnWarning.set(true)
+    }
     dokkaSourceSets.configureEach {
         perPackageOption {
             matchingRegex.set("""tech\.yaxi\.routex\..*\.internal(\..*)?""")
@@ -61,7 +64,7 @@ dokka {
         }
         siblingJvmJars.forEach { classpath.from(it) }
     }
-    dokkaSourceSets.named("commonMain") {
+    dokkaSourceSets.matching { it.name in setOf("commonMain", "jvmAndAndroidMain") }.configureEach {
         analysisPlatform.set(KotlinPlatform.JVM)
         kotlin.targets.findByName("jvm")?.let { jvm ->
             classpath.from(
@@ -84,7 +87,7 @@ dokka {
 mavenPublishing {
     configure(
         KotlinMultiplatform(
-            javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"),
+            javadocJar = JavadocJar.Empty(),
             // Ship per-target sources so IDEs (IntelliJ, Android Studio) attach
             // them automatically when a consumer depends on the published artifact.
             sourcesJar = SourcesJar.Sources(),

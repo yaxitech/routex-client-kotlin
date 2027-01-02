@@ -29,7 +29,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ForkJoinPool;
@@ -59,8 +58,7 @@ class RoutexClientJavaSmokeTest {
             Ticket.Balances ticket = newIssuer().balances();
             Uuid ticketId = ticket.getId();
 
-            List<AccountReference> accounts =
-                    List.of(AccountReference.iban(DEMO_IBAN, "EUR"));
+            AccountReference account = AccountReference.iban(DEMO_IBAN, "EUR");
 
             ServiceOps<BalancesResult> ops = new ServiceOps<>() {
                 @Override public CompletableFuture<Response<BalancesResult>> respond(InputContext context, String response) {
@@ -75,7 +73,7 @@ class RoutexClientJavaSmokeTest {
             };
 
             Response<BalancesResult> resultResponse = driveToResult(
-                    client.balances(ticket, credentials, accounts).get(), ops, http.client);
+                    client.balances(ticket, credentials, account).get(), ops, http.client);
 
             Response.Result<BalancesResult> result;
             if (resultResponse instanceof Response.Result<BalancesResult> r) {

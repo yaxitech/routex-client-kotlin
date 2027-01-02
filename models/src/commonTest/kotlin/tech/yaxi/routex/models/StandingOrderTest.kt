@@ -52,9 +52,10 @@ class StandingOrderTest {
         val order =
             RoutexJson.decodeFromString(
                 StandingOrder.serializer(),
-                """{"startDate": "2023-02-01", "amount": {"currency": "EUR", "amount": "55.08"}}""",
+                """{"amount": {"currency": "EUR", "amount": "55.08"}}""",
             )
 
+        assertEquals(null, order.startDate)
         assertEquals(null, order.frequency)
         assertEquals(emptyList(), order.remittanceInformation)
         assertEquals(Amount("55.08", "EUR"), order.amount)

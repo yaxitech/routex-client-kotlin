@@ -44,13 +44,13 @@ internal fun prepareBalances(
     credentials: Credentials,
     session: Session?,
     recurringConsents: Boolean,
-    accounts: List<AccountReference>,
+    account: AccountReference,
 ): BalancesServiceRequest =
     BalancesServiceRequest(
         credentials = credentials,
         session = session,
         recurringConsents = recurringConsents,
-        accounts = accounts,
+        account = account,
     )
 
 internal fun prepareAccountsWithoutCredentials(
@@ -69,12 +69,12 @@ internal fun prepareAccountsWithoutCredentials(
 internal fun prepareBalancesWithoutCredentials(
     connectionData: ConnectionData,
     session: Session?,
-    accounts: List<AccountReference>,
+    account: AccountReference,
 ): NonInteractiveBalancesRequest =
     NonInteractiveBalancesRequest(
         connectionData = connectionData,
         session = session,
-        accounts = accounts,
+        account = account,
     )
 
 internal fun prepareTransactionsWithoutCredentials(

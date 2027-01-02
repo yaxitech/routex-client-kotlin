@@ -14,8 +14,7 @@ allprojects {
 }
 
 // Aggregate Dokka HTML across all published modules so KDoc references can
-// cross module boundaries. Per-module `dokkaGenerateHtml` (used by each
-// module's javadocJar) still runs independently.
+// cross module boundaries.
 dependencies {
     dokka(project(":models"))
     dokka(project(":transport"))
@@ -23,6 +22,10 @@ dependencies {
     dokka(project(":client"))
     dokka(project(":refresh-client"))
     dokka(project(":tickets"))
+}
+
+tasks.check {
+    dependsOn(tasks.dokkaGenerate)
 }
 
 // `refresh-client-demo/` is a standalone Gradle build kept here for proximity to the

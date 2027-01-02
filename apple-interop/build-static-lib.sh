@@ -39,3 +39,6 @@ libtool -static -arch_only "${triple%%-*}" \
   -o "$out/libRoutexKotlinInterop.a" \
   -filelist "$objects" \
   ${compat_libs[@]+"${compat_libs[@]}"}
+
+# Debug info makes up most of the archive.
+xcrun strip -S "$out/libRoutexKotlinInterop.a"

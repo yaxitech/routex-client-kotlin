@@ -219,7 +219,7 @@ public class RoutexRefreshClient internal constructor(
     }
 
     /**
-     * Refresh current balances for [accounts] under [connectionData].
+     * Refresh current balances for [account] under [connectionData].
      *
      * @see <a href="https://docs.yaxi.tech/balances.html">Balances service reference</a>
      * @sample tech.yaxi.routex.refresh.samples.RoutexRefreshClientSamples.refreshBalances
@@ -228,11 +228,11 @@ public class RoutexRefreshClient internal constructor(
     public suspend fun balances(
         ticket: Ticket.Balances,
         connectionData: ConnectionData,
-        accounts: List<AccountReference>,
+        account: AccountReference,
         session: Session? = null,
     ): NonInteractiveResponse<Balances> {
         val body =
-            prepareNonInteractiveBalances(connectionData, session, userInSession, accounts)
+            prepareNonInteractiveBalances(connectionData, session, userInSession, account)
         val bytes = encodeRequestBody(NonInteractiveBalancesRequest.serializer(), body)
         return readNonInteractiveResponse(
             core.request(ticket, "balances/non-interactive", bytes),

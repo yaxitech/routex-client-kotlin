@@ -155,9 +155,7 @@ internal object RoutexClientSamples {
         client.balances(
             ticket,
             credentials,
-            accounts = listOf(
-                AccountReference.iban("NL58YAXI1234567890", "EUR")
-            ),
+            account = AccountReference.iban("NL58YAXI1234567890", "EUR"),
         )
     }
 

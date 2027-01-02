@@ -26,7 +26,7 @@ public data class NonInteractiveBalancesRequest(
     public val connectionData: ConnectionData,
     public val session: Session? = null,
     public val userInSession: UserInSession? = null,
-    public val accounts: List<AccountReference>,
+    public val account: AccountReference,
 )
 
 /** Request body for the non-interactive transactions endpoint. */

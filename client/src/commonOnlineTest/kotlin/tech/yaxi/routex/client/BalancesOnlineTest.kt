@@ -3,6 +3,7 @@ package tech.yaxi.routex.client
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.uuid.ExperimentalUuidApi
@@ -11,6 +12,7 @@ import tech.yaxi.routex.models.AccountReference
 import tech.yaxi.routex.models.BalanceType
 import tech.yaxi.routex.models.BalancesResult
 import tech.yaxi.routex.models.Credentials
+import tech.yaxi.routex.models.NotFound
 import tech.yaxi.routex.models.Response
 
 @OnlineTest
@@ -30,10 +32,7 @@ class BalancesOnlineTest {
                             connectionId = OnlineTestSupport.YAXI_DEMO_CONNECTION_ID,
                             userId = "result",
                         ),
-                    accounts =
-                        listOf(
-                            AccountReference.iban("DE02120300000000202051", "EUR"),
-                        ),
+                    account = AccountReference.iban("DE02120300000000202051", "EUR"),
                 )
             val payload = assertIs<Response.Result<BalancesResult>>(response).authenticated.decodeUnverified()
             assertEquals(ticket.id, payload.ticketId)
@@ -58,5 +57,23 @@ class BalancesOnlineTest {
             assertEquals(false, available.creditLimitIncluded)
             assertNotNull(booked.dateTime)
             assertNotNull(available.dateTime)
+        }
+
+    @Test
+    fun unknownAccountFails() =
+        runTest {
+            val client = OnlineTestSupport.routexClient()
+
+            assertFailsWith<NotFound> {
+                client.balances(
+                    ticket = OnlineTestSupport.ticketIssuer.balances(),
+                    credentials =
+                        Credentials(
+                            connectionId = OnlineTestSupport.YAXI_DEMO_CONNECTION_ID,
+                            userId = "result",
+                        ),
+                    account = AccountReference.iban("NL31YAXI1234567891", "EUR"),
+                )
+            }
         }
 }

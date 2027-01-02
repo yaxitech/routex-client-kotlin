@@ -93,7 +93,7 @@ public sealed class AccountField<ValueType> {
 
     /** Account status. */
     public data object Status : AccountField<AccountStatus?>() {
-        private val serializer = AccountStatus.serializer()
+        private val serializer: KSerializer<AccountStatus> = AccountStatus.serializer()
 
         override fun eq(value: AccountStatus?): AccountFilter = AccountFilter.Eq(this, encodeEnum(value, serializer))
 
@@ -103,7 +103,7 @@ public sealed class AccountField<ValueType> {
 
     /** Account type. */
     public data object Type : AccountField<AccountType?>() {
-        private val serializer = AccountType.serializer()
+        private val serializer: KSerializer<AccountType> = AccountType.serializer()
 
         override fun eq(value: AccountType?): AccountFilter = AccountFilter.Eq(this, encodeEnum(value, serializer))
 

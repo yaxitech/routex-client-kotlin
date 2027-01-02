@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.10.0] - 2027-01-02
+
+### Added
+
+- `trace(ticket)` retrieves the trace of the ticket's service invocation without a trace ID
+- `submitTrace`
+
+### Changed
+
+- **Breaking:** `balances` takes a single `account` instead of `accounts`
+- **Breaking:** `StandingOrder.startDate` is optional
+- **Breaking:** BigNum 0.4.0 rounds arithmetic between a fractional amount and an unscaled `BigDecimal` to the amount's scale, e.g., `19.99 * 0.075` is `1.50`, not `1.49925`. Call `removeScale()` first for exact results.
+- Updated dependencies: Kotlin 2.5.0, kotlinx-serialization 1.13.0, Android Gradle Plugin 9.5.3, Ktor 3.6.2, ionspin BigNum 0.4.0, BouncyCastle 1.87.
+
+### Removed
+
+- `Balances.missingAccounts`
+
 ## [0.9.1] - 2026-11-03
 
 ### Changed

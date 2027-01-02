@@ -146,7 +146,7 @@ final class RoutexClientJavaSamples {
         client.balances(
             ticket,
             credentials,
-            List.of(AccountReference.iban("NL58YAXI1234567890", "EUR"))
+            AccountReference.iban("NL58YAXI1234567890", "EUR")
         );
     }
 

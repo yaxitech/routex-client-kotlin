@@ -48,7 +48,7 @@ import tech.yaxi.routex.transport.defaultHttpTransport
  * ```java
  * try (RoutexRefreshAsyncClient refresh = new RoutexRefreshAsyncClient()) {
  *   refresh
- *       .balances(ticket, connectionData, accountReferences)
+ *       .balances(ticket, connectionData, accountReference)
  *       .whenComplete(
  *           (response, error) -> {
  *             if (error != null) {
@@ -223,11 +223,11 @@ public class RoutexRefreshAsyncClient private constructor(
         scope.future { delegate.accounts(ticket, connectionData, fields, filter, session) }
 
     /**
-     * Refresh current balances for [accounts] under [connectionData].
+     * Refresh current balances for [account] under [connectionData].
      *
      * ```java
      * refresh
-     *     .balances(ticket, connectionData, accountReferences)
+     *     .balances(ticket, connectionData, accountReference)
      *     .thenAccept(
      *         response -> {
      *           Balances balances = response.getResult();
@@ -241,10 +241,10 @@ public class RoutexRefreshAsyncClient private constructor(
     public fun balances(
         ticket: Ticket.Balances,
         connectionData: ConnectionData,
-        accounts: List<AccountReference>,
+        account: AccountReference,
         session: Session? = null,
     ): CompletableFuture<NonInteractiveResponse<Balances>> =
-        scope.future { delegate.balances(ticket, connectionData, accounts, session) }
+        scope.future { delegate.balances(ticket, connectionData, account, session) }
 
     /**
      * Refresh booked-and-pending transactions for [connectionData].

@@ -60,7 +60,7 @@ class RoutexRefreshAsyncClientJavaSmokeTest {
             Ticket.Balances balancesTicket = issuer.balances();
 
             Response<BalancesResult> response = client
-                    .balances(balancesTicket, credentials, List.of(account))
+                    .balances(balancesTicket, credentials, account)
                     .get();
             Response.Result<BalancesResult> result;
             if (response instanceof Response.Result<BalancesResult> r) {
@@ -94,7 +94,7 @@ class RoutexRefreshAsyncClientJavaSmokeTest {
                     .balances(
                             issuer.balances(),
                             connectionData,
-                            List.of(account))
+                            account)
                     .get();
             if (balances.getResult().getBalances().isEmpty()) {
                 throw new AssertionError("Expected at least one account balance from refresh.balances()");

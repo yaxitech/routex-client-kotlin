@@ -1,5 +1,5 @@
 {
-  "originHash" : "549989287a9c496dc0f0269e409bc2ffba0bfb50e960e6630ad93356672a129d",
+  "originHash" : "92d96a24b3b29d402176082b68d281002919ca9a494f2a5a008fee529bc5689c",
   "pins" : [
     {
       "identity" : "routex-client-swift",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-asn1",
       "state" : {
-        "revision" : "3b6410f7dee09eb33cdd26260c5fd47fda19b0e2",
-        "version" : "1.7.3"
+        "revision" : "811e7af3a1829600a9bc34e03ff70d2e849c28c7",
+        "version" : "1.7.6"
       }
     },
     {

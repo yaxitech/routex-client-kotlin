@@ -26,6 +26,7 @@ private const val HEADER_SESSION_ID = "yaxi-session-id"
 private const val HEADER_REDIRECT_URI = "yaxi-redirect-uri"
 private const val HEADER_TRACE_ID = "yaxi-trace-id"
 private const val HTTP_ERROR_BAD_REQUEST = 400
+private const val INVOCATION_TRACE_ID_TYPE: Byte = 'i'.code.toByte()
 
 private val USER_AGENT = "RoutexClient/$ROUTEX_CLIENT_VERSION ($routexClientPlatform)"
 
@@ -48,6 +49,8 @@ public class RoutexClientCore(
 ) {
     private val settlements = mutableMapOf<String, Settlement>()
     private val settlementsMutex = Mutex()
+    private val invocationTraceIds = mutableMapOf<String, TraceId>()
+    private val invocationTraceIdsMutex = Mutex()
 
     private var redirectUri: String? = null
     private var lastTraceId: TraceId? = null
@@ -123,7 +126,11 @@ public class RoutexClientCore(
         response.headers[HEADER_TRACE_ID]?.let { header ->
             try {
                 val sealed = Base64.Default.decode(header)
-                lastTraceId = TraceId(unsealWith(settlement, sealed))
+                val traceId = TraceId(unsealWith(settlement, sealed))
+                lastTraceId = traceId
+                if (traceId.bytes.firstOrNull() == INVOCATION_TRACE_ID_TYPE) {
+                    invocationTraceIdsMutex.withLock { invocationTraceIds[ticketId] = traceId }
+                }
             } catch (_: IllegalArgumentException) {
                 // Malformed trace id header; ignore silently.
             } catch (_: RoutexClientError.UnsealingFailed) {
@@ -138,6 +145,10 @@ public class RoutexClientCore(
         }
         return plain
     }
+
+    /** Trace ID of the service invocation of [ticket], if any. */
+    public suspend fun invocationTraceId(ticket: Ticket): TraceId? =
+        invocationTraceIdsMutex.withLock { invocationTraceIds[ticket.id.toString()] }
 
     private suspend fun settle(
         settlement: Settlement,

@@ -88,7 +88,7 @@ class WithoutCredentialsOnlineTest {
                 client.balances(
                     ticket = OnlineTestSupport.ticketIssuer.balances(),
                     connectionData = connectionData(client),
-                    accounts = listOf(account),
+                    account = account,
                 )
 
             val payload = assertIs<Response.Result<BalancesResult>>(response).authenticated.decodeUnverified()

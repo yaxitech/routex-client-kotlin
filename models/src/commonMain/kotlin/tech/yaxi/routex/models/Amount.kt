@@ -1,6 +1,7 @@
 package tech.yaxi.routex.models
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -65,7 +66,7 @@ private fun parseScaledDecimal(text: String): BigDecimal {
     val shift = if (exponent.isEmpty()) 0L else exponent.replace("+", "").toLong()
     require(shift in -MAX_EXPONENT..MAX_EXPONENT) { "Exponent out of range: $text" }
     val scale = digits.substringAfter('.', "").length - shift
-    return parsed.moveDecimalPoint(shift).scale(scale.coerceAtLeast(0))
+    return parsed.moveDecimalPoint(shift).scale(scale.coerceAtLeast(0), RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
 }
 
 private const val MAX_EXPONENT = 28L

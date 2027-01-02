@@ -40,6 +40,4 @@ public data class AccountBalances internal constructor(
 public data class Balances internal constructor(
     /** Per-account balances for accounts that the provider returned data for. */
     public val balances: List<AccountBalances>,
-    /** Accounts that the request asked about but the provider did not surface. */
-    public val missingAccounts: List<AccountReference> = emptyList(),
 )

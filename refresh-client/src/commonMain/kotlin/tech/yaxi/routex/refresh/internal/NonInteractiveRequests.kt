@@ -34,13 +34,13 @@ internal fun prepareNonInteractiveBalances(
     connectionData: ConnectionData,
     session: Session?,
     userInSession: UserInSession?,
-    accounts: List<AccountReference>,
+    account: AccountReference,
 ): NonInteractiveBalancesRequest =
     NonInteractiveBalancesRequest(
         connectionData = connectionData,
         session = session,
         userInSession = userInSession,
-        accounts = accounts,
+        account = account,
     )
 
 internal fun prepareNonInteractiveTransactions(

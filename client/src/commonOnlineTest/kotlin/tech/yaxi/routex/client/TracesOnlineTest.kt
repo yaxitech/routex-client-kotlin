@@ -8,6 +8,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.uuid.ExperimentalUuidApi
 import kotlinx.coroutines.test.runTest
+import tech.yaxi.routex.models.Credentials
+import tech.yaxi.routex.models.HttpResponse
 import tech.yaxi.routex.models.NotFound
 import tech.yaxi.routex.models.TraceId
 
@@ -43,6 +45,31 @@ class TracesOnlineTest {
                 )
             } else {
                 assertTrue(trace.isNotBlank(), "expected non-blank trace payload")
+            }
+        }
+
+    @Test
+    fun submitsTraceOfServiceInvocation() =
+        runTest {
+            val client = OnlineTestSupport.routexClient()
+            val ticket = OnlineTestSupport.ticketIssuer.accounts()
+
+            assertFailsWith<NotFound> { client.submitTrace(ticket, "") }
+
+            // Only the invocation trace ID matters, not the outcome
+            runCatching {
+                client.accounts(
+                    ticket = ticket,
+                    credentials = Credentials(connectionId = OnlineTestSupport.YAXI_DEMO_CONNECTION_ID),
+                    fields = emptyList(),
+                )
+            }
+
+            try {
+                client.submitTrace(ticket, "")
+            } catch (e: HttpResponse) {
+                // Without a hub, routex refuses submissions
+                assertEquals(503, e.status)
             }
         }
 

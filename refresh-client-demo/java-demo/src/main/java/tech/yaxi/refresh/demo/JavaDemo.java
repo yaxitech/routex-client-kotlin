@@ -57,11 +57,12 @@ public final class JavaDemo {
                     if (connectionData == null) {
                         throw new IllegalStateException("server did not return connectionData; recurringConsents not granted");
                     }
-                    var refs = result.getAuthenticated().decodeUnverified().getData().stream()
+                    var ref = result.getAuthenticated().decodeUnverified().getData().stream()
                         .filter(a -> a.getIban() != null)
                         .map(a -> AccountReference.iban(a.getIban(), a.getCurrency()))
-                        .toList();
-                    yield new RefreshContext(connectionData, refs);
+                        .findFirst()
+                        .orElseThrow();
+                    yield new RefreshContext(connectionData, ref);
                 }
                 // A real app handles every variant; the Demo Bank with userId="result" always returns Result.
                 default -> throw new UnsupportedOperationException(
@@ -75,7 +76,7 @@ public final class JavaDemo {
         RoutexRefreshAsyncClient client, RoutexTicketIssuer issuer, RefreshContext refreshContext
     ) {
         var ticket = issuer.balances();
-        return client.balances(ticket, refreshContext.connectionData(), refreshContext.accountRefs(), null)
+        return client.balances(ticket, refreshContext.connectionData(), refreshContext.accountRef(), null)
             .thenApply(NonInteractiveResponse::getResult);
     }
 
@@ -103,6 +104,6 @@ public final class JavaDemo {
         }
     }
 
-    /** Pair of {@link ConnectionData} and the account references derived from the interactive accounts response. */
-    private record RefreshContext(ConnectionData connectionData, List<AccountReference> accountRefs) {}
+    /** Pair of {@link ConnectionData} and the account reference derived from the interactive accounts response. */
+    private record RefreshContext(ConnectionData connectionData, AccountReference accountRef) {}
 }

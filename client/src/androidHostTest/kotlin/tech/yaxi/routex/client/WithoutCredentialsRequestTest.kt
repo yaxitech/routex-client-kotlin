@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import tech.yaxi.routex.client.internal.prepareAccountsWithoutCredentials
 import tech.yaxi.routex.client.internal.prepareBalancesWithoutCredentials
@@ -60,13 +61,22 @@ class WithoutCredentialsRequestTest {
                 prepareBalancesWithoutCredentials(
                     connectionData = connectionData,
                     session = session,
-                    accounts = listOf(AccountReference.iban("DE02120300000000202051", "EUR")),
+                    account = AccountReference.iban("DE02120300000000202051", "EUR"),
                 ),
             )
 
         assertFalse("credentials" in json, "the body must not carry credentials")
         assertEquals("AQID", json["connectionData"]?.jsonPrimitive?.content)
         assertEquals("BAUG", json["session"]?.jsonPrimitive?.content)
+        assertEquals(
+            "DE02120300000000202051",
+            json["account"]
+                ?.jsonObject
+                ?.get("iban")
+                ?.jsonPrimitive
+                ?.content,
+        )
+        assertFalse("accounts" in json)
     }
 
     @Test

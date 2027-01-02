@@ -19,7 +19,7 @@ public data class BalancesServiceRequest(
     public val credentials: Credentials,
     public val session: Session? = null,
     public val recurringConsents: Boolean = false,
-    public val accounts: List<AccountReference>,
+    public val account: AccountReference,
 )
 
 /** Request body for the interactive collect-payment service. */

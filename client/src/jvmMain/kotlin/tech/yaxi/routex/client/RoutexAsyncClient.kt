@@ -25,6 +25,7 @@ import tech.yaxi.routex.models.DebtorAccountReference
 import tech.yaxi.routex.models.InputContext
 import tech.yaxi.routex.models.InternalRoutexApi
 import tech.yaxi.routex.models.IsoDateTimeOrDate
+import tech.yaxi.routex.models.NotFound
 import tech.yaxi.routex.models.PaymentProduct
 import tech.yaxi.routex.models.Response
 import tech.yaxi.routex.models.SearchFilter
@@ -258,7 +259,7 @@ public class RoutexAsyncClient private constructor(
         scope.future { delegate.accounts(ticket, connectionData, fields, filter, session) }
 
     /**
-     * Invoke the balances service: fetch current balances for [accounts].
+     * Invoke the balances service: fetch current balances for [account].
      *
      * @see <a href="https://docs.yaxi.tech/balances.html">Balances service reference</a>
      */
@@ -266,11 +267,11 @@ public class RoutexAsyncClient private constructor(
     public fun balances(
         ticket: Ticket.Balances,
         credentials: Credentials,
-        accounts: List<AccountReference>,
+        account: AccountReference,
         session: Session? = null,
         recurringConsents: Boolean = false,
     ): CompletableFuture<Response<BalancesResult>> =
-        scope.future { delegate.balances(ticket, credentials, accounts, session, recurringConsents) }
+        scope.future { delegate.balances(ticket, credentials, account, session, recurringConsents) }
 
     /**
      * Invoke the balances service on the consent carried by [connectionData],
@@ -283,10 +284,10 @@ public class RoutexAsyncClient private constructor(
     public fun balances(
         ticket: Ticket.Balances,
         connectionData: ConnectionData,
-        accounts: List<AccountReference>,
+        account: AccountReference,
         session: Session? = null,
     ): CompletableFuture<Response<BalancesResult>> =
-        scope.future { delegate.balances(ticket, connectionData, accounts, session) }
+        scope.future { delegate.balances(ticket, connectionData, account, session) }
 
     /**
      * Invoke the collect-payment service: identify the debtor and prepare a
@@ -651,14 +652,41 @@ public class RoutexAsyncClient private constructor(
     /**
      * Retrieve raw trace data for a [traceId] emitted by a prior request.
      *
-     * Useful when reporting an incident to YAXI support: `traceId` is typically read
-     * from [traceId] right after a failure, then exchanged here for the server-side
-     * trace text.
+     * Without a trace ID, retrieves the trace of the ticket's service invocation. Fails
+     * with [NotFound] if there is none.
+     *
+     * Useful when reporting an incident to YAXI support.
      */
+    @JvmOverloads
     public fun trace(
         ticket: Ticket,
-        traceId: TraceId,
+        traceId: TraceId? = null,
     ): CompletableFuture<String> = scope.future { delegate.trace(ticket, traceId) }
+
+    /**
+     * Submit a trace to YAXI for troubleshooting.
+     *
+     * Get the user's informed consent first, as a trace may contain personal data.
+     *
+     * Use this when a service call fails or its result looks wrong.
+     * Without a trace ID, submits the trace of the ticket's service invocation. Fails
+     * with [NotFound] if there is none.
+     * Describe the problem in [description], in the user's words or your own.
+     *
+     * To retrieve a trace and forward it yourself, use [trace].
+     * See [Diagnostic archive](https://docs.yaxi.tech/diagnostics.html#_diagnostic_archive)
+     * for what a trace contains and how YAXI handles it.
+     */
+    @JvmOverloads
+    public fun submitTrace(
+        ticket: Ticket,
+        description: String,
+        traceId: TraceId? = null,
+    ): CompletableFuture<Void?> =
+        scope.future {
+            delegate.submitTrace(ticket, description, traceId)
+            null
+        }
 
     /**
      * Finalize a [Response.RedirectHandle] by registering [redirectUriValue] as the
